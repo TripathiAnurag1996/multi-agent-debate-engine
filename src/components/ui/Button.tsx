@@ -21,16 +21,16 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
  */
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', isLoading, loadingText, leftIcon, rightIcon, children, disabled, ...props }, ref) => {
-    const baseStyles = 'relative inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 overflow-hidden';
+    const baseStyles = 'relative inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 overflow-hidden';
 
     const variants = {
-      primary: 'bg-brand-gold text-white shadow-md hover:brightness-110',
+      primary: 'bg-brand-primary text-white shadow-md hover:brightness-110',
       secondary: 'bg-surface-3 text-text-secondary hover:bg-surface-4 hover:text-text-primary',
       outline: 'border border-surface-3 bg-transparent hover:bg-black/5 text-text-secondary hover:text-text-primary',
       ghost: 'bg-transparent hover:bg-black/5 text-text-tertiary hover:text-text-secondary',
       glass: 'glass-card', 
       danger: 'bg-error/10 text-error border border-error/25 hover:bg-error/20',
-      generate: 'relative overflow-hidden bg-brand-gold border-none text-white font-bold hover:brightness-110 hover:shadow-studio active:scale-[0.99] active:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 w-full',
+      generate: 'relative overflow-hidden bg-brand-primary border-none text-white font-bold hover:brightness-110 hover:shadow-studio active:scale-[0.99] active:brightness-105 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 w-full',
     };
 
     const sizes = {

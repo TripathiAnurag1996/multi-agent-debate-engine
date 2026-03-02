@@ -1,14 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   BrainCircuit, 
   Target, 
   Sparkles, 
   ShieldAlert, 
-  Users,
-  Zap
+  Users
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AGENT_ROLES, AgentType } from '@/types/agents';
@@ -24,11 +23,11 @@ interface AgentNodeProps {
 }
 
 const AgentIcons = {
-  Logic: BrainCircuit,
-  Precision: Target,
-  Creative: Sparkles,
+  Creator: Sparkles,
+  Guardian: BrainCircuit,
   Critic: ShieldAlert,
-  Audience: Users
+  Engagement: Users,
+  BrandVoice: Target
 };
 
 function AgentNode({ type, status, angle, radius, onClick }: AgentNodeProps) {
@@ -110,7 +109,7 @@ export function AgentConstellation({
   className,
   onAgentClick 
 }: AgentConstellationProps) {
-  const types: AgentType[] = ['Logic', 'Precision', 'Creative', 'Critic', 'Audience'];
+  const types: AgentType[] = ['Guardian', 'BrandVoice', 'Creator', 'Critic', 'Engagement'];
 
   return (
     <div className={cn("relative h-[400px] w-full flex items-center justify-center overflow-visible", className)}>
@@ -118,7 +117,7 @@ export function AgentConstellation({
       <div className="relative z-10 flex flex-col items-center gap-4">
         <ConsensusRing score={consensusScore} size="lg" />
         <div className="flex flex-col items-center">
-            <span className="text-[10px] font-black tracking-[0.2em] text-brand-gold uppercase">Consensus Core</span>
+            <span className="text-[10px] font-black tracking-[0.2em] text-text-insight uppercase">Consensus Core</span>
             <span className="text-meta opacity-40">Aggregate Intelligence</span>
         </div>
       </div>
@@ -138,11 +137,8 @@ export function AgentConstellation({
         {types.map((type, i) => {
           const angle = (i * 360) / types.length - 90;
           const radius = 140;
-          const x2 = 200 + Math.cos((angle * Math.PI) / 180) * radius;
-          const y2 = 200 + Math.sin((angle * Math.PI) / 180) * radius;
           
           const isActive = agentStates[type] !== 'idle';
-          const isDone = agentStates[type] === 'done';
 
           return (
             <React.Fragment key={`conn-${type}`}>

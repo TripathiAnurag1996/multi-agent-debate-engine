@@ -18,6 +18,13 @@ export class LogicAgent {
 
     ---
 
+    TONE & AUDIENCE CONTEXT (CRITICAL)
+    - The user has selected a specific [TONE] and [AUDIENCE].
+    - Your logic and structural hardening must support this intent.
+    - Example: If the tone is "Vulnerable," allow for non-linear storytelling if it enhances the emotional logic. Use the user-provided context to guide your structural assessment.
+
+    ---
+
     EVALUATION CRITERIA (MANDATORY)
     Critically evaluate the post for:
     1) **Structure**: Is the hierarchy of information clear and logical?
@@ -50,12 +57,14 @@ export class LogicAgent {
     }
   `;
 
-  async analyze(content: string): Promise<AnalysisResponse> {
+  async analyze(content: string, tone?: string, audience?: string): Promise<AnalysisResponse> {
     const userMessage = `
       Post CONTENT: ${content}
+      Target TONE: ${tone || "Professional"}
+      Target AUDIENCE: ${audience || "General Professional"}
 
       TASK: Perform a structural and logical audit of this post. 
-      Identify any internal contradictions or earned conclusions.
+      Identify any internal contradictions or earned conclusions while respecting the target TONE and AUDIENCE.
       Deliver your response in valid JSON format.
     `;
 

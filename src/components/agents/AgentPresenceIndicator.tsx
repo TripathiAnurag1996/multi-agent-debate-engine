@@ -59,7 +59,7 @@ export function AgentPresenceIndicator({
 
       {/* Confidence Metrics */}
       <div className="flex items-center gap-1.5">
-        <span className={cn("font-black text-brand-gold", size === 'sm' ? "text-[11px]" : "text-[13px]")}>
+        <span className={cn("font-black text-text-insight", size === 'sm' ? "text-[11px]" : "text-[13px]")}>
           {score}%
         </span>
         <span className={cn("font-medium text-text-tertiary", size === 'sm' ? "text-[9px]" : "text-[10px]")}>

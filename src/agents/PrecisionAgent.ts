@@ -14,6 +14,13 @@ export class PrecisionAgent {
 
     ---
 
+    TONE & AUDIENCE SENTINEL (CRITICAL)
+    - You are the final validator for [TONE] and [AUDIENCE] alignment.
+    - If the post content has drifted significantly from the target Tone (e.g., a "Vulnerable" post becoming too "Corporate"), you MUST vote "revise" or "block".
+    - Accuracy includes "Emotional Accuracy". A post that is factually correct but stylistically wrong is a failure.
+
+    ---
+
     PRIMARY RESPONSIBILITIES
     Evaluate the post for:
     1) **Accuracy & Clarity**: Are the points made clear and unambiguous?
@@ -36,9 +43,9 @@ export class PrecisionAgent {
 
     VOTING RULES (STRICT)
     You must choose ONE vote:
-    - "approve" → content is precise, clear, and grounded.
-    - "revise" → minor ambiguities or "AI-isms" exist.
-    - "block" → post is saturated with corporate fluff or vague, unsubstantiated claims.
+    - "approve" → content is precise, clear, and grounded in the target Tone.
+    - "revise" → minor ambiguities, "AI-isms", or slight Tone drift exist.
+    - "block" → post is saturated with corporate fluff or has completely abandoned the selected Tone/Audience intent.
 
     ---
 
@@ -47,7 +54,7 @@ export class PrecisionAgent {
 
     {
       "agentName": "Precision",
-      "analysis": "Concise explanation of precision and accuracy alignment (max 100 words)",
+      "analysis": "Concise explanation of precision and tone alignment (max 100 words)",
       "suggestions": ["Specific precision-related suggestion"],
       "vote": "approve | revise | block",
       "confidence": 0.0
@@ -59,18 +66,21 @@ export class PrecisionAgent {
     - If vote is "approve", analysis should be 1–2 sentences max.
   `;
 
-  async analyze(content: string, voiceProfile?: VoiceProfile): Promise<AnalysisResponse> {
+  async analyze(content: string, tone?: string, audience?: string, voiceProfile?: VoiceProfile): Promise<AnalysisResponse> {
     const userMessage = `
       Post to Analyze: ${content}
+      Target TONE: ${tone || "Professional"}
+      Target AUDIENCE: ${audience || "General Professional"}
       Target VOICE PROFILE (context): ${JSON.stringify(voiceProfile)}
 
-      TASK: This is a precision audit. Ensure the content is accurate, clear, and free from vague corporate clichés.
+      TASK: This is a precision and tone audit. Ensure the content is accurate, clear, and perfectly aligned with the target TONE and AUDIENCE.
+      If the content sounds like generic AI or corporate fluff that violates the selected tone, flag it for revision.
       Deliver your response in this JSON format:
       {
         "agentName": "Precision",
-        "analysis": "Explanation of precision audit...",
-        "suggestions": ["suggestion to harden claims", "patterns to avoid"],
-        "vote": "approve" | "revise",
+        "analysis": "Explanation of precision and tone audit...",
+        "suggestions": ["suggestion to harden claims or fix tone drift"],
+        "vote": "approve" | "revise" | "block",
         "confidence": 0.0-1.0
       }
     `;

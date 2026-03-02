@@ -55,14 +55,14 @@ export function Sidebar() {
                 "group relative flex items-center rounded-xl p-2.5 text-sm font-medium transition-all",
                 isCollapsed ? "justify-center" : "gap-3",
                 isActive 
-                  ? "bg-brand-gold/10 text-brand-gold border-l-2 border-brand-gold" 
+                  ? "bg-brand-primary/10 text-brand-primary border-l-2 border-brand-primary" 
                   : "text-text-secondary hover:bg-black/5 hover:text-text-primary"
               )}
             >
               <item.icon 
                 className={cn(
                   "h-[22px] w-[22px] shrink-0", 
-                  isActive ? "text-brand-gold" : "text-text-secondary group-hover:text-text-primary"
+                  isActive ? "text-brand-primary" : "text-text-secondary group-hover:text-text-primary"
                 )} 
               />
               <AnimatePresence mode="wait">
@@ -85,7 +85,7 @@ export function Sidebar() {
                 />
               )}
               {isCollapsed && isActive && (
-                <div className="absolute left-0 h-8 w-1 bg-brand-gold rounded-r-full" />
+                <div className="absolute left-0 h-8 w-1 bg-brand-primary rounded-r-full" />
               )}
             </Link>
           );
@@ -128,7 +128,7 @@ export function Sidebar() {
       {/* Collapse Toggle */}
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute -right-3 top-[72px] flex h-6 w-6 items-center justify-center rounded-full border border-surface-3 bg-white text-text-secondary hover:text-brand-gold hover:border-brand-gold/30 transition-all shadow-sm z-50"
+        className="absolute -right-3 top-[72px] flex h-6 w-6 items-center justify-center rounded-full border border-surface-3 bg-white text-text-secondary hover:text-brand-primary hover:border-brand-primary/30 transition-all shadow-sm z-50"
         aria-expanded={!isCollapsed}
         aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
       >

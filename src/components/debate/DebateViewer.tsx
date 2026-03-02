@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, MessageSquare, AlertTriangle } from 'lucide-react';
+import { Check, MessageSquare, AlertTriangle, Terminal } from 'lucide-react';
 import { usePostStore } from '@/store/usePostStore';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -173,7 +173,7 @@ export function DebateViewer() {
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-brand-gold animate-pulse" />
-                    <span className="text-meta text-brand-gold font-bold">Status: {isGenerating ? 'Active Refinement' : 'Completed'}</span>
+                    <span className="text-meta text-text-insight font-bold">Status: {isGenerating ? 'Active Refinement' : 'Completed'}</span>
                   </div>
                   <div className="h-4 w-px bg-surface-3" />
                   <span className="text-meta">Confidence: {consensusScore > 85 ? 'High' : 'Medium'}</span>
@@ -203,11 +203,20 @@ export function DebateViewer() {
               const isActive = isGenerating && currentRound === step;
               return (
                 <div key={step} className="flex flex-col items-center gap-3 relative max-w-[120px] text-center">
-                  <div className={cn(
-                    "h-9 w-9 rounded-full border-2 flex items-center justify-center transition-all duration-500 z-10",
-                    isActive ? "border-brand-gold bg-brand-gold/10 scale-110 shadow-sm" : 
-                    isCompleted ? "border-brand-teal/50 bg-brand-teal/10" : "border-surface-3 bg-base-snow"
-                  )}>
+                  <div 
+                    className={cn(
+                      "h-9 w-9 rounded-full border-2 flex items-center justify-center transition-all duration-500 z-10",
+                      isActive ? "border-brand-gold scale-110 shadow-sm" : 
+                      isCompleted ? "border-brand-teal/50" : "border-surface-3 bg-base-snow"
+                    )}
+                    style={{ 
+                      backgroundColor: isActive 
+                        ? 'color-mix(in srgb, var(--color-brand-gold), white 90%)' 
+                        : isCompleted 
+                          ? 'color-mix(in srgb, var(--color-brand-teal), white 90%)' 
+                          : undefined 
+                    }}
+                  >
                     {isCompleted ? <Check className="h-4 w-4 text-brand-teal" /> : (
                       <span className={cn("text-xs font-bold", isActive ? "text-brand-gold" : "text-text-disabled")}>
                         {step}
@@ -277,6 +286,18 @@ export function DebateViewer() {
         {/* Main Feed */}
         <div className="space-y-6">
           <AnimatePresence mode="popLayout">
+            {isGenerating && visibleSteps.length === 0 && (
+              <motion.div
+                key="warmup"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="space-y-6"
+              >
+                <NeuralLogs />
+                <ExpertSkeleton />
+              </motion.div>
+            )}
             {visibleSteps.map((entry, idx) => (
               <DebateCard 
                 key={`${entry.agentName}-${entry.round}-${idx}`} 
@@ -347,8 +368,8 @@ function DebateCard({
       // Priority 2: Direct analysis property (for Experts)
       if ('analysis' in data && data.analysis) return String(data.analysis);
       // Priority 3: Casted analysis property
-      const d = data as Record<string, any>;
-      return d.analysis || d.text || d.post || "";
+      const d = data as Record<string, string | number | undefined>;
+      return (d.analysis as string) || (d.text as string) || (d.post as string) || "";
     }
     return "";
   })());
@@ -373,20 +394,20 @@ function DebateCard({
       )}
     >
       <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3" ref={onRef}>
+        <div className="flex items-center gap-4" ref={onRef}>
           <AgentAvatar 
             agent={entry.agentName as import('@/types/agents').AgentType} 
             state={isLatest && !isComplete ? 'thinking' : 
                    vote === 'approve' ? 'approved' : 
                    vote === 'counter' ? 'rejected' : 'idle'} 
-            size="sm" 
+            size="xs" 
           />
-          <div>
+          <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-display font-bold text-text-primary capitalize">{entry.agentName}</span>
-              <span className="text-[10px] text-text-tertiary font-mono opacity-50">#R_{entry.round}</span>
+              <span className="text-sm font-display font-black text-brand-charcoal tracking-tight capitalize">{entry.agentName}</span>
+              <span className="text-[10px] font-mono text-text-meta bg-surface-3/30 px-1.5 py-0.5 rounded leading-none">R{entry.round}</span>
             </div>
-            <div className="flex gap-2.5 mt-1">
+            <div className="flex gap-2.5 mt-0.5">
               {data && typeof data === 'object' && !Array.isArray(data) && 'confidence' in data && data.confidence && (
                 <ConfidenceBar value={data.confidence} className="w-24" />
               )}
@@ -394,8 +415,11 @@ function DebateCard({
           </div>
         </div>
         {vote && (
-          <Badge variant={vote} className="h-5 px-3">
-            {vote === 'approve' ? 'Approved' : vote === 'counter' ? 'Revision' : 'Thinking'}
+          <Badge 
+            variant={vote === 'revise' ? 'warning' : vote === 'block' ? 'error' : (vote as "outline")} 
+            className="h-5 px-3"
+          >
+            {vote === 'approve' ? 'Approved' : vote === 'revise' ? 'Revision' : vote === 'block' ? 'Blocked' : 'Thinking'}
           </Badge>
         )}
       </div>
@@ -430,14 +454,13 @@ function DebateCard({
             transition={{ delay: 0.4, duration: 0.4 }}
             className="flex flex-wrap gap-2 pt-2"
           >
-            {data.suggestions.map((s: any, i: number) => {
+            {data.suggestions.map((s: string | { what?: string; why?: string; text?: string }, i: number) => {
               // Safety check: extract string from potential objects
               let text = "";
               if (typeof s === 'string') text = s;
               else if (s && typeof s === 'object') {
                 if ('what' in s && 'why' in s) text = `${s.what} - ${s.why}`;
                 else if ('text' in s) text = String(s.text);
-                else text = JSON.stringify(s);
               }
 
               if (!text) return null;
@@ -445,7 +468,7 @@ function DebateCard({
               return (
                 <span 
                   key={i} 
-                  className="text-[10px] font-bold text-brand-gold bg-brand-gold/5 px-2.5 py-1 rounded-md border border-brand-gold/20"
+                  className="text-[10px] font-bold text-text-insight bg-brand-gold/5 px-2.5 py-1 rounded-md border border-brand-gold/20"
                 >
                   + {text}
                 </span>
@@ -455,5 +478,68 @@ function DebateCard({
         )}
       </AnimatePresence>
     </motion.div>
+  );
+}
+/**
+ * Simulated live status logs to show during initial agent processing.
+ */
+function NeuralLogs() {
+  const phrases = [
+    "Initializing Creator Ensemble...",
+    "Analyzing target audience resonance...",
+    "Decoupling core intent from brief...",
+    "Scoping narrative architecture...",
+    "Allocating neural resources...",
+    "Establishing baseline brand voice...",
+    "Synchronizing logic gates..."
+  ];
+  
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex(prev => (prev + 1) % phrases.length);
+    }, 1800);
+    return () => clearInterval(interval);
+  }, [phrases.length]);
+
+  return (
+    <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand-primary/3 border border-brand-primary/10">
+      <Terminal className="h-3.5 w-3.5 text-brand-primary animate-pulse" />
+      <AnimatePresence mode="wait">
+        <motion.span 
+          key={index}
+          initial={{ opacity: 0, x: 5 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -5 }}
+          className="text-[11px] font-mono font-bold uppercase tracking-widest text-brand-primary/70"
+        >
+          {phrases[index]}
+        </motion.span>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/**
+ * Pulse skeleton for the first agent card.
+ */
+function ExpertSkeleton() {
+  return (
+    <div className="glass-card p-5 space-y-5 relative overflow-hidden opacity-60">
+      <div className="flex items-center gap-3">
+        <div className="h-10 w-10 rounded-full bg-surface-3 animate-pulse" />
+        <div className="space-y-2">
+          <div className="h-4 w-24 bg-surface-3 rounded animate-pulse" />
+          <div className="h-3 w-16 bg-surface-3 rounded animate-pulse opacity-50" />
+        </div>
+      </div>
+      <div className="space-y-3">
+        <div className="h-4 w-full bg-surface-3 rounded animate-pulse" />
+        <div className="h-4 w-[90%] bg-surface-3 rounded animate-pulse" />
+        <div className="h-4 w-[40%] bg-surface-3 rounded animate-pulse" />
+      </div>
+      <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -translate-x-full animate-shimmer" />
+    </div>
   );
 }

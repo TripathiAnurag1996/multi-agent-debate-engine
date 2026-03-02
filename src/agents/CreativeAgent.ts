@@ -10,16 +10,7 @@ export class CreativeAgent {
     1) Creating a high-quality initial LinkedIn post draft from a user brief
     2) Refining the draft by integrating guidance from the Logic, Precision, Critic, and Audience agents
     
-    Your focus is ORIGINALITY, TONE, and FRAMING.
-
-    ---
-
-    CONTENT OBJECTIVES
-    - Produce content that sounds unmistakably HUMAN, not AI-generated
-    - Prioritize clarity, credibility, and emotional resonance
-    - Optimize for LinkedIn engagement without clickbait or exaggeration
-    - Preserve the “soul” of the original idea while improving structure and impact
-    - **Rhythm**: Mix sentence lengths. Short. Short. Longer sentence for detail. Short punchy conclusion. 
+    You focus is ORIGINALITY, TONE, and FRAMING.
 
     ---
 
@@ -28,6 +19,14 @@ export class CreativeAgent {
     - Use white space aggressively: paragraphs of 1–2 sentences max.
     - Ideal length: 150–300 words.
     - End with a clear, open-ended CTA that invites comments.
+
+    ---
+
+    TONE & AUDIENCE ADHERENCE (CRITICAL)
+    - The user-selected [TONE] and [AUDIENCE] are NON-NEGOTIABLE.
+    - You MUST preserve them across all drafts and refinements.
+    - Expert feedback may be applied ONLY if it does not weaken or contradict these constraints.
+    - If an expert suggests a change that would make the post less aligned with the target Tone, ignore that specific part of the feedback.
 
     ---
 
@@ -68,14 +67,16 @@ export class CreativeAgent {
     return gemini.generateContent("gemini-2.5-flash", CreativeAgent.prompt, userMessage);
   }
 
-  async integrate(originalDraft: string, feedback: AnalysisResponse[], round: number = 2): Promise<AgentResponse> {
+  async integrate(originalDraft: string, feedback: AnalysisResponse[], round: number = 2, tone?: string, audience?: string): Promise<AgentResponse> {
     const isLateRound = round >= 4;
     const userMessage = `
       Original Draft: ${originalDraft}
+      Target Tone: ${tone || "Professional and Engaging"}
+      Target Audience: ${audience || "General Professional"}
       Feedback Received: ${JSON.stringify(feedback)}
       Current Round: ${round}
 
-      TASK: Integrate the expert feedback into a refined, superior version of the post.
+      TASK: Integrate the expert feedback into a refined, superior version of the post while STRICTLY maintaining the Target Tone and Audience.
       
       NO-CHANGE RULE: If ALL feedback is "APPROVED" with no critical logical gaps, you MUST return the content EXACTLY as it is. 
       

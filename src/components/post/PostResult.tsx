@@ -32,7 +32,7 @@ export function PostResult({ content, engagementScore }: PostResultProps) {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <Card className="p-0 border-surface-3 shadow-studio bg-white/60 backdrop-blur-3xl overflow-hidden">
         {/* Header Actions */}
-        <div className="flex items-center justify-between border-b border-surface-3 p-5 bg-black/[0.02]">
+        <div className="flex items-center justify-between border-b border-surface-3 p-5 bg-black/2">
           <div className="flex gap-4">
             <div className="flex flex-col gap-0.5">
               <span className="text-meta">LinkedIn Draft</span>
@@ -51,10 +51,10 @@ export function PostResult({ content, engagementScore }: PostResultProps) {
         </div>
 
         {/* Debate Summary Callout */}
-        <div className="px-8 py-6 bg-brand-gold/[0.03] border-b border-surface-3 space-y-2">
+        <div className="px-8 py-6 bg-brand-gold/3 border-b border-surface-3 space-y-2">
           <div className="flex items-center gap-2 mb-1">
             <Sparkles className="h-3.5 w-3.5 text-brand-gold" />
-            <span className="text-[11px] font-black text-brand-gold uppercase tracking-wider">Debate Summary</span>
+            <span className="text-[11px] font-black text-text-insight uppercase tracking-wider">Debate Summary</span>
           </div>
           <p className="text-[13px] leading-relaxed text-text-secondary italic">
             This draft was refined through 5 rounds of agent critique, prioritizing structural clarity and viral hook density while maintaining your authentic brand voice.
@@ -69,7 +69,7 @@ export function PostResult({ content, engagementScore }: PostResultProps) {
         </div>
 
         {/* Footer Stats */}
-        <div className="flex flex-wrap items-center gap-8 border-t border-surface-3 p-6 bg-black/[0.02]">
+        <div className="flex flex-wrap items-center gap-8 border-t border-surface-3 p-6 bg-black/2">
           <div className="flex items-center gap-2 text-[11px] font-bold text-text-meta">
             <Clock className="h-3.5 w-3.5 text-brand-teal" />
             <span>{estimateReadingTime(sanitizedContent)} READ</span>

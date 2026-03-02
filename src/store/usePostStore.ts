@@ -14,7 +14,7 @@ interface PostState {
   error: string | null;
 
   // Actions
-  startGeneration: (brief: string, options: Record<string, unknown>) => Promise<void>;
+  startGeneration: (brief: string, options: { audience?: string; tone?: string; voiceProfile?: import('@/types/agents').VoiceProfile }) => Promise<void>;
   resetGeneration: () => void;
   setStep: (step: DebateStep) => void;
   revealPost: () => void;

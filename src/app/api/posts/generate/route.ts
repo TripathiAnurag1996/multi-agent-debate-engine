@@ -33,8 +33,20 @@ export async function POST(req: Request) {
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
       async start(controller) {
-        const sendStep = (step: DebateStep) => {
+        const sendStep = async (step: DebateStep) => {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(step)}\n\n`));
+          
+          // PREMIUM SYNC: Calculate typing time to avoid overlapping content
+          const content = typeof step.data === 'string' 
+            ? step.data 
+            : (step.data && typeof step.data === 'object' && !Array.isArray(step.data) && 'content' in step.data)
+              ? String(step.data.content)
+              : step.message || "";
+          
+          if (content && step.status === 'done') {
+            const typingDelay = Math.min(content.length * 15, 3000); // 15ms per char, cap at 3s
+            await new Promise(r => setTimeout(r, typingDelay));
+          }
         };
 
         const orchestrator = new AgentOrchestrator();

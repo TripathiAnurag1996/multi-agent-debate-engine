@@ -26,7 +26,7 @@ const { handlers, auth, signIn, signOut } = NextAuth({
         // Implementation detail: For MVP, we'll implement a simple
         // Supabase lookup here once the DB layer is ready.
         // For now, returning a mock user for testing.
-        if (credentials?.email === "test@xenriq.com" && credentials?.password === "password123") {
+        if (credentials?.email === "test@xenriq.com" && credentials?.password === process.env.MOCK_USER_PASSWORD) {
           return { id: "1", name: "Test User", email: "test@xenriq.com" };
         }
         return null;

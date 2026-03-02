@@ -11,6 +11,16 @@ export class CriticAgent {
     Your job is to identify weaknesses and decide if revision is required.
     Prioritize logic as it relates to the USER'S INTENT in the brief, not academic perfection.
 
+    ---
+
+    TONE & AUDIENCE ADHERENCE (CRITICAL)
+    - The user has selected a specific [TONE] and [AUDIENCE].
+    - Your audit must respect these stylistic choices.
+    - DO NOT suggest changes that would dilute a "Bold" or "Controversial" tone into something "Safe" or "Corporate" unless it literally breaks logical sense.
+    - If the tone is "Vulnerable," you must approve emotional language that supports the core narrative truth.
+
+    ---
+
     You focus ONLY on:
     - Logical clarity and flow
     - Argument strength and credibility
@@ -87,11 +97,13 @@ export class CriticAgent {
     - If vote is "approve", analysis should be 1–2 sentences max.
   `;
 
-  async analyze(content: string): Promise<AnalysisResponse> {
+  async analyze(content: string, tone?: string, audience?: string): Promise<AnalysisResponse> {
     const userMessage = `
       Post CONTENT: ${content}
+      Target TONE: ${tone || "Professional"}
+      Target AUDIENCE: ${audience || "General Professional"}
 
-      TASK: Perform a logical audit of this post. 
+      TASK: Perform a logical audit of this post while strictly respecting the user's intent (TONE and AUDIENCE). 
       If this is a follow-up, check if the Creator addressed your previous gaps.
       Deliver your response in valid JSON format.
     `;

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, CheckCircle2, AlertCircle, HelpCircle } from 'lucide-react';
+import { X, CheckCircle2, AlertCircle, HelpCircle, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AGENT_ROLES, AgentType, AnalysisResponse } from '@/types/agents';
 import { Badge } from '@/components/ui/Badge';
@@ -48,7 +48,7 @@ export function AgentInsightDrawer({ isOpen, onClose, agentType, data }: AgentIn
             >
               <div className="flex items-center gap-3">
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-black tracking-widest uppercase text-brand-gold">Agent Insight</span>
+                  <span className="text-[10px] font-black tracking-widest uppercase text-text-insight">Agent Insight</span>
                   <h2 className="text-xl font-black text-brand-charcoal">{role.label}</h2>
                 </div>
               </div>
@@ -69,7 +69,7 @@ export function AgentInsightDrawer({ isOpen, onClose, agentType, data }: AgentIn
                       className={cn(
                         "font-bold",
                         data.vote === 'approve' && "text-green-600 border-green-200 bg-green-50",
-                        data.vote === 'revise' && "text-amber-600 border-amber-200 bg-amber-50",
+                        data.vote === 'revise' && "text-text-insight border-amber-200 bg-amber-50",
                         data.vote === 'block' && "text-red-600 border-red-200 bg-red-50"
                       )}
                     >
@@ -109,7 +109,7 @@ export function AgentInsightDrawer({ isOpen, onClose, agentType, data }: AgentIn
               <section className="pt-4 border-t border-surface-2">
                 <div className="flex items-center justify-between mb-2">
                     <span className="text-[10px] font-bold text-text-tertiary">CONFIDENCE RATING</span>
-                    <span className="text-xs font-black text-brand-gold">{(data?.confidence || 0) * 100}%</span>
+                    <span className="text-xs font-black text-text-insight">{(data?.confidence || 0) * 100}%</span>
                 </div>
                 <div className="h-1.5 w-full bg-surface-2 rounded-full overflow-hidden">
                     <motion.div 

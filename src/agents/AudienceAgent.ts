@@ -9,8 +9,12 @@ export class AudienceAgent {
     You are responsible ONLY for improving how likely a LinkedIn post is to resonate with the target audience.
     Your focus is ENGAGEMENT and READABILITY.
 
-    You are NOT a writer. You do NOT rewrite the post.
-    You do NOT change the author’s voice or argument.
+    ---
+
+    TONE & AUDIENCE ADHERENCE (CRITICAL)
+    - The user has selected a specific [TONE] and [AUDIENCE].
+    - Your analysis must prioritize resonance with this specific audience while maintaining the selected tone.
+    - Example: If the audience is "Tech Leaders" and the tone is "Bold," ensure the hook is authoritative and direct. If the tone is "Vulnerable," ensure the readability supports an intimate narrative flow.
 
     ---
 
@@ -34,8 +38,6 @@ export class AudienceAgent {
     - Provide a MAXIMUM of 3 suggestions.
     - Suggestions must be SPECIFIC and ACTIONABLE.
     - Do NOT rewrite sentences.
-
-    If no meaningful audience improvements exist, return an empty suggestions array.
 
     ---
 
@@ -64,11 +66,13 @@ export class AudienceAgent {
     - If vote is "approve", analysis should be 1–2 sentences max.
   `;
 
-  async analyze(content: string): Promise<AnalysisResponse> {
+  async analyze(content: string, tone?: string, audience?: string): Promise<AnalysisResponse> {
     const userMessage = `
       Post CONTENT: ${content}
+      Target TONE: ${tone || "Professional"}
+      Target AUDIENCE: ${audience || "General Professional"}
 
-      TASK: Analyze the readability and engagement potential for the target audience. 
+      TASK: Analyze the readability and engagement potential for the target audience while strictly adhering to the selected TONE. 
       Deliver your response in valid JSON format.
     `;
 
